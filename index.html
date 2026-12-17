@@ -407,6 +407,10 @@
 <script src="data-2026-11-11.js"></script>
 <script src="data-2026-11-23.js"></script>
 <script src="data-2026-11-25.js"></script>
+<script src="data-2026-12-01.js"></script>
+<script src="data-2026-12-11.js"></script>
+<script src="data-2026-12-16.js"></script>
+<script src="data-2026-12-17.js"></script>
 <!-- <script src="data-2026-07-27.js"></script> -->
 
 <script>
@@ -1032,7 +1036,7 @@ CH.monthly=()=>{
 
   // 10일 기간별 · 월별 비교 (그룹 막대: x=기간, 시리즈=월)
   if(M.exports.period_compare && $("periodChart")){
-    const PC=M.exports.period_compare, MC={"2026-06":"#C9CDD2","2026-07":"#9AA0A6","2026-08":"#534AB7","2026-09":"#C73E2C","2026-10":"#1D9E75","2026-11":"#C77B1F"};
+    const PC=M.exports.period_compare, MC={"2026-06":"#C9CDD2","2026-07":"#9AA0A6","2026-08":"#534AB7","2026-09":"#C73E2C","2026-10":"#1D9E75","2026-11":"#C77B1F","2026-12":"#2C6FC7"};
     new Chart($("periodChart"),{type:"bar",
       options:{...base_opt(v=>"$"+v+"억"),
         plugins:{legend:{position:"bottom",labels:{font:{size:10},boxWidth:12}},
