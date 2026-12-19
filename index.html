@@ -993,18 +993,21 @@ const $=id=>document.getElementById(id);
 const D$=v=>"$"+v, JO=v=>v+"조", MAN=v=>v+"만", PCT=v=>v+"%", BB=v=>"$"+v+"B";
 
 CH.weekly=()=>{
-  /* x축은 네 품목 날짜의 합집합을 날짜순으로 — 품목마다 {x:"m/d"}를 주면 Chart.js가 처음 본 순서대로
-     라벨을 붙여, 한 품목에만 있는 옛 날짜(9/2 등)가 맨 뒤로 밀리고 선이 되돌아갔다 */
-  const SP=["ddr5_16gb","ddr4_16gb","ddr4_8gb","ddr3_4gb"].filter(id=>PR[id]);
-  const spDates=[...new Set(SP.flatMap(id=>PR[id].series.map(p=>p.d)))].sort();
-  const ds=(id,c)=>{const m=new Map(PR[id].series.map(p=>[p.d,p.v]));
-    return {label:P[id].label,data:spDates.map(d=>m.has(d)?m.get(d):null),
-      borderColor:c,backgroundColor:"transparent",tension:.3,borderWidth:2,pointRadius:3,spanGaps:true};};
-  const SPC={ddr5_16gb:"#534AB7",ddr4_16gb:"#1D9E75",ddr4_8gb:"#C73E2C",ddr3_4gb:"#C77B1F"};
+  /* 여러 품목을 한 차트에 그릴 때 x축은 그 품목들 날짜의 합집합(날짜순).
+     품목마다 {x:"m/d"}를 주면 Chart.js가 처음 본 순서대로 라벨을 붙여 옛 날짜가 맨 뒤로 밀리고
+     선이 되돌아간다. 차트마다 lineSet()으로 라벨·데이터를 함께 만든다. */
+  const lineSet=(spec)=>{
+    const ids=spec.map(x=>x.id).filter(id=>PR[id]&&P[id]);
+    const dates=[...new Set(ids.flatMap(id=>PR[id].series.map(p=>p.d)))].sort();
+    return {labels:dates.map(md),datasets:spec.filter(x=>ids.includes(x.id)).map(({id,c,axis})=>{
+      const m=new Map(PR[id].series.map(p=>[p.d,p.v]));
+      return {label:P[id].label,data:dates.map(d=>m.has(d)?m.get(d):null),borderColor:c,backgroundColor:"transparent",
+        tension:.3,borderWidth:2,pointRadius:3,spanGaps:true,...(axis?{yAxisID:axis}:{})};})};
+  };
   new Chart($("spotChart"),{type:"line",options:base_opt(D$),
-    data:{labels:spDates.map(md),datasets:SP.map(id=>ds(id,SPC[id]))}});
+    data:lineSet([{id:"ddr5_16gb",c:"#534AB7"},{id:"ddr4_16gb",c:"#1D9E75"},{id:"ddr4_8gb",c:"#C73E2C"},{id:"ddr3_4gb",c:"#C77B1F"}])});
   new Chart($("nandChart"),{type:"line",options:base_opt(D$),
-    data:{datasets:[ds("nand_tlc_512gb","#C77B1F")]}});
+    data:lineSet([{id:"nand_tlc_512gb",c:"#C77B1F"}])});
 
   // 모듈 현물 추이 — RDIMM(우축)·UDIMM(좌축) 이중 축
   if($("moduleChart")){
@@ -1015,11 +1018,7 @@ CH.weekly=()=>{
         scales:{x:{grid:{display:false}},
           y :{position:"left", title:{display:true,text:"UDIMM $"},ticks:{callback:D$},grid:{color:"rgba(128,128,128,.1)"}},
           y1:{position:"right",title:{display:true,text:"RDIMM $"},ticks:{callback:D$},grid:{display:false}}}},
-      data:{datasets:[
-        {...ds("udimm5_16gb","#1D9E75"),yAxisID:"y"},
-        {...ds("udimm4_16gb","#4A7AB0"),yAxisID:"y"},
-        {...ds("rdimm_32gb","#C73E2C"),yAxisID:"y1"}
-      ]}});
+      data:lineSet([{id:"udimm5_16gb",c:"#1D9E75",axis:"y"},{id:"udimm4_16gb",c:"#4A7AB0",axis:"y"},{id:"rdimm_32gb",c:"#C73E2C",axis:"y1"}])});
   }
 
   // 최근 주가 흐름 — 시작일=100 환산 · 이벤트 호버 툴팁
