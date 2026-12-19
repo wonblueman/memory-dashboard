@@ -419,7 +419,9 @@ const TODAY=new Date(S.meta.week+"T00:00:00");
 
 /* ══ 휴장일 ══ 거래일이 아닌 날을 '누락'으로 오탐하지 않기 위한 화이트리스트 */
 const CLOSED=new Map((S.market_closed||[]).map(m=>[m.d+"@"+m.market,m]));
-const closedOn=(d,mkt)=>CLOSED.get(d+"@"+mkt);
+/* 종목의 market(NASDAQ·NYSE)과 휴장표의 market(US)을 같은 시장으로 본다 */
+const MKT=m=>(m==="NASDAQ"||m==="NYSE")?"US":(m||"KRX");
+const closedOn=(d,mkt)=>CLOSED.get(d+"@"+MKT(mkt));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const isTradingDay=(s,mkt="KRX")=>{const d=new Date(s+"T00:00:00");
   return d.getDay()!==0&&d.getDay()!==6&&!closedOn(s,mkt)};
@@ -862,7 +864,7 @@ for(const e of Object.values(EQ))
     chk.push({ok:0,msg:`<span class="warn">종가 미확보</span> ${e.name} ${md(d.d)} — ${d.note}`}));
 /* 휴장일 검증 — '없는 거래일'을 누락으로 오탐하지 않기 */
 for(const m of (S.market_closed||[])){
-  const scoped=Object.values(EQ).filter(e=>(e.market||"KRX")===m.market);
+  const scoped=Object.values(EQ).filter(e=>MKT(e.market)===MKT(m.market));
   const rows=scoped.flatMap(e=>e.daily.filter(x=>x.d===m.d));
   const bad_=rows.filter(x=>x.close!==null||!x.holiday);
   chk.push(bad_.length
