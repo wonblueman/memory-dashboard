@@ -36,6 +36,14 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
   처음 한 번 저장소 **Settings → Secrets and variables → Actions → New repository secret**에
   이름 `CUSTOMS`(또는 `DATAGO_KEY`), 값 data.go.kr '일반 인증키(Decoding)'를 넣어야 합니다. Actions 탭에서 **Run workflow**로 바로 돌려볼 수 있습니다.
 
+## 증권사 리포트 참고 (네이버 증권 리서치)
+`python3 scripts/naver_research.py --days 10` → 최근 반도체 산업분석(반도체·전기전자·IT)과 삼성전자·SK하이닉스 등 종목 리포트(목표주가·투자의견·요약)를 출력. 정기 갱신 때 컨센서스·목표가·전망 근거로 쓰고, 인용한 리포트는 스냅샷 news/notes에 "증권사·날짜"로 출처 표시. (stock.naver.com 공개 API, 로그인 불필요)
+
+## 텔레그램 알림
+`.github/workflows/notify.yml` + `scripts/notify.py`. 관세청·경기순환 Actions가 끝나면 자동 전송하고, Claude 예약 갱신은 끝날 때
+`gh api -X POST repos/wonblueman/memory-dashboard/actions/workflows/notify.yml/dispatches -f ref=main -f "inputs[message]=요약"` 으로 보낸다.
+저장소 Secrets: `TELEGRAM_BOT_TOKEN`(BotFather 토큰), `TELEGRAM_CHAT_ID`(없으면 봇에게 보낸 최근 메시지에서 찾아 실행 로그에 안내).
+
 ## 수정·갱신 후 전수 검사 (필수)
 
 무엇이든 바꾼 뒤에는 푸시 전에 `node tools/audit.js`를 실행합니다. 모든 탭을 열어
