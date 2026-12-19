@@ -27,7 +27,8 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
 
 ## 자동 갱신
 
-- **주가·가격·뉴스**: 평일 아침 Claude 예약 작업이 최신 수치를 찾아 새 스냅샷을 `data/`에 올리고 `snapshots.js`에 추가합니다.
+- **주가·가격·뉴스**: 매주 월요일 오전 8시(KST) Claude 예약 작업이 지난주 수치를 찾아 새 스냅샷을 `data/`에 올리고 `snapshots.js`에 추가합니다.
+- **수출 발표일**: 매달 1~3일(산업부 월간)·11~13일(관세청 1~10일)·15~17일(관세청 전월 확정·세부 지표)·21~23일(1~20일) 오전 10:23에 Claude가 발표를 확인해 반영합니다(이미 반영됐거나 발표 전이면 건너뜀).
 - **관세청 품목별 수출**: `.github/workflows/customs.yml`이 매달 15~25일 매일 `scripts/customs.py`를 실행해
   `data/customs.js`를 갱신합니다. 스냅샷보다 최신이면 월간 탭에 자동으로 쓰입니다.
   처음 한 번 저장소 **Settings → Secrets and variables → Actions → New repository secret**에
