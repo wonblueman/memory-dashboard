@@ -42,7 +42,7 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
 ## 텔레그램 알림
 `.github/workflows/notify.yml` + `scripts/notify.py`. 관세청·경기순환 Actions가 끝나면 자동 전송하고, Claude 예약 갱신은 끝날 때
 `gh api -X POST repos/wonblueman/memory-dashboard/actions/workflows/notify.yml/dispatches -f ref=main -f "inputs[message]=요약"` 으로 보낸다.
-저장소 Secrets: `TELEGRAM_BOT_TOKEN`(BotFather 토큰), `TELEGRAM_CHAT_ID`(받을 채팅 ID). 기존 봇(예: 자동매매 봇) 토큰을 같이 써도 된다 — 보내기만 하고 getUpdates는 호출하지 않는다.
+저장소 Secrets: `TELEGRAM_BOT_TOKEN`(BotFather 토큰), `TELEGRAM_CHAT_ID`(선택 — 없으면 notify.yml의 기본 채팅 ID 사용). 기존 봇(예: 자동매매 봇) 토큰을 같이 써도 된다 — 보내기만 하고 getUpdates는 호출하지 않는다.
 
 ## 수정·갱신 후 전수 검사 (필수)
 
