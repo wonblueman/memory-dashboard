@@ -9,7 +9,8 @@ monthly.exports_by_item 보다 최신이면 그것을 표시한다.
 import json, os, sys, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from datetime import date, timedelta, timezone, datetime
 
-URL = "http://apis.data.go.kr/1220000/Itemtrade/getItemtradeList"
+URLS = ["https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+        "http://apis.data.go.kr/1220000/Itemtrade/getItemtradeList"]  # https 우선, 안 되면 http
 KEY = os.environ.get("DATAGO_KEY", "").strip()
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "customs.js")
 
@@ -26,12 +27,16 @@ _cache = {}
 def fetch(hs4, ym):
     if (hs4, ym) in _cache: return _cache[(hs4, ym)]
     q = urllib.parse.urlencode({"serviceKey": KEY, "strtYymm": ym, "endYymm": ym, "hsSgn": hs4})
+    body, errs = None, []
     for i in range(3):
-        try:
-            with urllib.request.urlopen(f"{URL}?{q}", timeout=30) as r: body = r.read(); break
-        except Exception as e:
-            if i == 2: raise RuntimeError(f"{ym}/{hs4}: 응답 없음 — {e}")
-            time.sleep(3 * (i + 1))
+        for url in URLS:
+            try:
+                with urllib.request.urlopen(f"{url}?{q}", timeout=30) as r: body = r.read(); break
+            except Exception as e:
+                errs.append(f"{url.split(':')[0]}: {e}")
+        if body is not None: break
+        time.sleep(3 * (i + 1))
+    if body is None: raise RuntimeError(f"{ym}/{hs4}: 응답 없음 — {' | '.join(errs[-2:])}")
     root = ET.fromstring(body)
     err = root.findtext(".//errMsg")
     if err: raise RuntimeError(f"{ym}/{hs4}: API 오류 — {err} / {root.findtext('.//returnAuthMsg')}")

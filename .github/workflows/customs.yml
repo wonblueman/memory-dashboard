@@ -20,6 +20,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: 접속 진단
+        run: |
+          for u in https://apis.data.go.kr http://apis.data.go.kr; do
+            curl -s -o /dev/null -m 20 -w "$u → %{http_code} (%{time_total}s)\n" "$u/1220000/Itemtrade/getItemtradeList" || echo "$u → 접속 실패"
+          done
       - name: 수집
         env:
           DATAGO_KEY: ${{ secrets.DATAGO_KEY || secrets.CUSTOMS }}
