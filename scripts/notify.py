@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """텔레그램으로 갱신 결과를 보낸다 (GitHub Actions notify.yml에서 실행).
 
-환경변수: TELEGRAM_BOT_TOKEN(필수), TELEGRAM_CHAT_ID(없으면 봇에게 온 최근 메시지에서 찾아 로그에 안내),
+환경변수: TELEGRAM_BOT_TOKEN(필수), TELEGRAM_CHAT_ID(필수),
 MESSAGE(보낼 본문). 토큰·키 값은 절대 출력하지 않는다.
 """
 import json, os, sys, urllib.request, urllib.parse
@@ -19,13 +19,8 @@ def main():
         print("TELEGRAM_BOT_TOKEN Secret이 없어 알림을 건너뜁니다."); return
     chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not chat:
-        ups = api(token, "getUpdates").get("result", [])
-        chats = [u.get("message", {}).get("chat", {}).get("id") for u in ups if u.get("message")]
-        chats = [c for c in chats if c]
-        if not chats:
-            print("::warning::채팅 ID를 찾지 못했습니다. 텔레그램에서 봇에게 아무 메시지나 보낸 뒤 다시 실행하세요."); return
-        chat = str(chats[-1])
-        print(f"::notice::채팅 ID {chat} 를 찾았습니다. 저장소 Secret TELEGRAM_CHAT_ID 로 저장하면 이후 안정적으로 보냅니다.")
+        # getUpdates로 찾지 않는다 — 같은 봇을 쓰는 다른 프로그램(예: 자동매매 봇)의 메시지 수신과 충돌할 수 있음
+        print("::warning::TELEGRAM_CHAT_ID Secret이 없어 알림을 건너뜁니다."); return
     msg = (os.environ.get("MESSAGE") or "").strip() or "대시보드 갱신 알림"
     if LINK not in msg:
         msg += "\n\n" + LINK
