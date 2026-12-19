@@ -40,9 +40,9 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
 인증키는 Colab Secrets에 `DATAGO_KEY`로 저장합니다 (노트북·저장소에 키를 적지 마세요, 이 저장소는 공개입니다).
 출력된 `exports_by_item` 블록을 Claude에게 주면 스냅샷에 반영합니다.
 
-## 경기순환 대시보드 (별도 페이지)
+## 경기순환 대시보드 (🌐 경기순환 탭)
 
-공개 링크: https://wonblueman.github.io/memory-dashboard/cycle/
+대시보드의 **🌐 경기순환** 탭에서 봅니다(단독 화면: https://wonblueman.github.io/memory-dashboard/cycle/).
 
 `cycle/`은 Colab 노트북 `경기순환_대시보드(fable).ipynb`의 코드(FRED·한국은행 ECOS·yfinance 수집 → 국면 판정 → HTML)를 옮긴 것입니다.
 `.github/workflows/cycle.yml`이 **매주 월요일 08:00 KST**에 `cycle/run.py`를 실행해 `cycle/index.html`을 새로 만듭니다

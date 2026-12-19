@@ -19,6 +19,8 @@
   .tab.active{color:#C73E2C;border-bottom-color:#C73E2C;font-weight:600}
   .container{max-width:760px;margin:0 auto;padding:16px}
   .section{display:none}.section.active{display:block}
+  .container.wide{max-width:1280px}
+  #cycleFrame{width:100%;border:0;min-height:900px;display:block;background:#0f1115;border-radius:8px}
 
   h2{font-size:16px;font-weight:500;margin:0 0 6px}
   h3{font-size:13px;font-weight:600;margin:22px 0 4px;color:#444;padding-top:12px;border-top:.5px solid #ddd}
@@ -148,6 +150,7 @@
   <div class="tab" data-t="monthly">📆 월간</div>
   <div class="tab" data-t="quarterly">📊 분기</div>
   <div class="tab" data-t="event">🔔 수시·이벤트</div>
+  <div class="tab" data-t="cycle">🌐 경기순환</div>
   <div class="tab" data-t="ops">⚙️ 운영</div>
 </div>
 
@@ -356,6 +359,14 @@
     <div class="insight" id="macroSignals"></div>
   </div>
 
+  <div id="cycle" class="section">
+    <h2>🌐 경기순환 대시보드</h2>
+    <p class="sub">FRED·한국은행 ECOS 실데이터로 한국·미국 경기 국면을 판정합니다. 매주 월요일 08:00 자동 갱신
+      · <a href="cycle/index.html" target="_blank" rel="noopener">새 창에서 보기</a></p>
+    <div id="cycleMsg"></div>
+    <iframe id="cycleFrame" title="경기순환 대시보드" loading="lazy" hidden></iframe>
+  </div>
+
   <div id="ops" class="section">
     <h2>⚙️ 운영 가이드</h2>
     <h3>🔎 데이터 검증 (자동 실행)</h3>
@@ -492,8 +503,24 @@ document.querySelectorAll(".tab").forEach(tab=>tab.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
   document.getElementById(tab.dataset.t).classList.add("active");
   tab.classList.add("active");
+  document.querySelector(".container").classList.toggle("wide",tab.dataset.t==="cycle");
   setTimeout(()=>draw(tab.dataset.t),60);
 });
+
+/* ══ 경기순환 탭: cycle/index.html(주간 Actions 생성)을 처음 열 때 불러온다 ══ */
+CH.cycle=function(){
+  const f=document.getElementById("cycleFrame"), msg=document.getElementById("cycleMsg");
+  fetch("cycle/index.html",{method:"HEAD",cache:"no-store"}).then(r=>{
+    if(!r.ok) throw new Error(r.status);
+    const fit=()=>{ try{ f.style.height=f.contentDocument.documentElement.scrollHeight+"px"; }catch(e){} };
+    f.onload=()=>{ fit(); setTimeout(fit,500); setTimeout(fit,2000);
+      try{ new ResizeObserver(fit).observe(f.contentDocument.body); }catch(e){} };
+    f.src="cycle/index.html"; f.hidden=false;
+  }).catch(()=>{
+    msg.innerHTML='<div class="insight">아직 경기순환 대시보드가 생성되지 않았습니다. 저장소 Actions에서 '+
+      '“경기순환 대시보드 주간 갱신”을 실행하면(또는 다음 월요일 08:00) 여기에 표시됩니다.</div>';
+  });
+};
 
 /* ══ 섹션별 독립 가드 ══
    한 섹션이 실패해도 나머지는 그대로 그린다. 실패한 섹션만 이유를 표시.
