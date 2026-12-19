@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>메모리 종합 대시보드</title>
+<title>통계 대시보드</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
@@ -12,8 +12,15 @@
               position:sticky;top:0;z-index:100;border-bottom:2px solid #C73E2C}
   .top-title{font-size:18px;font-weight:700}
   .top-sub{font-size:11px;opacity:.7;margin-top:2px}
-  .tabs{display:flex;background:#fff;border-bottom:.5px solid #ddd;overflow-x:auto;
-        position:sticky;top:62px;z-index:99}
+  .navbar{position:sticky;top:62px;z-index:99}
+  .gtabs{display:flex;background:#2a2a40;overflow-x:auto}
+  .gtab{padding:9px 18px;font-size:13px;color:#bbb;cursor:pointer;border-bottom:3px solid transparent;
+        white-space:nowrap;user-select:none}
+  .gtab.active{color:#fff;border-bottom-color:#C73E2C;font-weight:700}
+  .tabs{display:flex;background:#fff;border-bottom:.5px solid #ddd;overflow-x:auto}
+  .tabs[hidden]{display:none}
+  body.g-cycle #snapPick,body.g-cycle #verifyPanel{display:none}
+  body.g-cycle #hdrSub{visibility:hidden}
   .tab{padding:10px 14px;font-size:12px;color:#888;cursor:pointer;border-bottom:2px solid transparent;
        white-space:nowrap;user-select:none}
   .tab.active{color:#C73E2C;border-bottom-color:#C73E2C;font-weight:600}
@@ -140,18 +147,23 @@
 <body>
 
 <div class="top-header">
-  <div class="top-title">📊 메모리 종합 대시보드</div>
+  <div class="top-title">📊 통계 대시보드</div>
   <div class="top-sub" id="hdrSub"></div>
 </div>
 
-<div class="tabs">
+<div class="navbar">
+<div class="gtabs">
+  <div class="gtab active" data-g="semi">🔬 반도체</div>
+  <div class="gtab" data-g="cycle">🌐 경기순환</div>
+</div>
+<div class="tabs" id="semiTabs">
   <div class="tab active" data-t="overview">🎯 한눈에</div>
   <div class="tab" data-t="weekly">⚡ 주간</div>
   <div class="tab" data-t="monthly">📆 월간</div>
   <div class="tab" data-t="quarterly">📊 분기</div>
   <div class="tab" data-t="event">🔔 수시·이벤트</div>
-  <div class="tab" data-t="cycle">🌐 경기순환</div>
   <div class="tab" data-t="ops">⚙️ 운영</div>
+</div>
 </div>
 
 <div class="container">
@@ -498,14 +510,22 @@ const sched=id=>S.schedule.find(x=>x.id===id);
     스크립트가 죽어 탭이 통째로 먹통이 된 사고 재발 방지) */
 var CH={}, done={};
 function draw(t){ if(done[t]||!CH[t])return; try{CH[t]();done[t]=1}catch(e){console.warn(t,e)} }
-document.querySelectorAll(".tab").forEach(tab=>tab.onclick=()=>{
+/* 상위 탭 [반도체 | 경기순환] → 반도체는 하위 탭(.tab)을 가진다. 경기순환은 단일 섹션. */
+var lastSemi="overview";
+function show(t){
   document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  document.getElementById(tab.dataset.t).classList.add("active");
-  tab.classList.add("active");
-  document.querySelector(".container").classList.toggle("wide",tab.dataset.t==="cycle");
-  setTimeout(()=>draw(tab.dataset.t),60);
-});
+  document.getElementById(t).classList.add("active");
+  const isCycle=t==="cycle";
+  if(!isCycle){ lastSemi=t;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===t)); }
+  document.querySelectorAll(".gtab").forEach(x=>x.classList.toggle("active",x.dataset.g===(isCycle?"cycle":"semi")));
+  document.getElementById("semiTabs").hidden=isCycle;
+  document.body.classList.toggle("g-cycle",isCycle);
+  document.querySelector(".container").classList.toggle("wide",isCycle);
+  setTimeout(()=>draw(t),60);
+}
+document.querySelectorAll(".tab").forEach(tab=>tab.onclick=()=>show(tab.dataset.t));
+document.querySelectorAll(".gtab").forEach(g=>g.onclick=()=>show(g.dataset.g==="cycle"?"cycle":lastSemi));
 
 /* ══ 경기순환 탭: cycle/index.html(주간 Actions 생성)을 처음 열 때 불러온다 ══ */
 CH.cycle=function(){

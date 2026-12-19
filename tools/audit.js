@@ -16,9 +16,24 @@ const CHART=process.argv[2]||path.join(process.env.HOME,'tools','chart.umd.js');
   p.on('pageerror',e=>errs.push('페이지 오류: '+e.message));
   p.on('console',m=>{ if(m.type()==='error' && !/ERR_FILE_NOT_FOUND/.test(m.text())) errs.push('콘솔 오류: '+m.text()); });
   if(fs.existsSync(CHART)) await p.route('**/chart.umd.js',r=>r.fulfill({body:fs.readFileSync(CHART),contentType:'application/javascript'}));
-  await p.goto('file://'+path.join(ROOT,'index.html')); await p.waitForTimeout(800);
+  // file:// 에선 fetch(경기순환 iframe)가 막히므로 로컬 http 서버로 연다
+  const srv=require('http').createServer((q,s)=>{
+    const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));
+    if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end();}
+    const ext=path.extname(f), ct={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json'}[ext]||'application/octet-stream';
+    s.writeHead(200,{'Content-Type':ct}); fs.createReadStream(f).pipe(s);
+  }).listen(0); const PORT=srv.address().port;
+  await p.goto(`http://127.0.0.1:${PORT}/index.html`); await p.waitForTimeout(800);
   const tabs=await p.$$eval('.tab',t=>t.map(x=>x.dataset.t));
   for(const t of tabs){ await p.click(`.tab[data-t="${t}"]`); await p.waitForTimeout(900); }
+  // 상위 탭(반도체·경기순환)도 모두 눌러 본다
+  for(const g of await p.$$eval('.gtab',t=>t.map(x=>x.dataset.g))){ await p.click(`.gtab[data-g="${g}"]`); await p.waitForTimeout(1500); }
+  if(await p.$('#cycleFrame')){ await p.click('.gtab[data-g="cycle"]'); await p.waitForTimeout(2500);
+    const cy=await p.evaluate(()=>{const f=document.getElementById('cycleFrame');
+      try{return {vis:!f.hidden&&f.offsetHeight>100,len:(f.contentDocument.body.innerText||'').length}}catch(e){return {vis:false,len:0}}});
+    if(!cy.vis||cy.len<200) errs.push('경기순환 탭: 내용이 표시되지 않음');
+    else console.log(`  ✓ 경기순환 탭 표시 (글자 ${cy.len}자)`);
+    await p.click('.gtab[data-g="semi"]'); await p.waitForTimeout(500); }
   const r=await p.evaluate(()=>{
     const out={sec:(window.SEC_ERR||[]).map(e=>e.name+': '+e.msg), missing:window.MISSING_SNAPSHOTS||[], charts:[], tables:[]};
     const isDate=s=>/^\d{1,2}\/\d{1,2}$/.test(s);
@@ -46,7 +61,7 @@ const CHART=process.argv[2]||path.join(process.env.HOME,'tools','chart.umd.js');
     });
     return out;
   });
-  await b.close();
+  srv.close(); await b.close();
   const fails=[...errs, ...r.sec.map(s=>'섹션 실패 '+s), ...r.missing.map(d=>'스냅샷 없음 '+d),
     ...r.charts.filter(c=>c.bad).map(c=>`차트 ${c.tab}/#${c.id}: ${c.bad}`),
     ...r.tables.filter(t=>t.bad).map(t=>`표 ${t.tab}/#${t.id}: ${t.bad}`)];

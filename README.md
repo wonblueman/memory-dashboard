@@ -1,4 +1,6 @@
-# 메모리 종합 대시보드
+# 통계 대시보드
+
+상위 탭: **🔬 반도체**(한눈에·주간·월간·분기·수시·이벤트·운영) | **🌐 경기순환**. 공개 주소는 그대로 https://wonblueman.github.io/memory-dashboard/
 
 반도체(메모리) 주가·가격·수출·실적·자금조달을 한 화면에 모은 대시보드.
 공개 링크: https://wonblueman.github.io/memory-dashboard/
