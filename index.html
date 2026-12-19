@@ -384,6 +384,8 @@ window.MISSING_SNAPSHOTS=[];
 (window.SNAPSHOT_FILES||[]).forEach(function(d){
   document.write('<script src="data/data-'+d+'.js" onerror="MISSING_SNAPSHOTS.push(\''+d+'\')"><\/script>');
 });
+/* 관세청 품목별 수출 — GitHub Actions가 매달 자동 갱신 (파일이 없어도 화면은 정상) */
+document.write('<script src="data/customs.js"><\/script>');
 </script>
 
 <script>
@@ -405,6 +407,10 @@ for(const k of KEYS)
     ORIGIN[sec]=k;
   }
 
+/* 자동 수집된 관세청 품목별 수출이 스냅샷보다 최신이면 그것을 쓴다 */
+{const CE=window.CUSTOMS_EXPORTS, cur=S.monthly&&S.monthly.exports_by_item;
+ if(CE&&CE.series&&CE.series.length&&(!cur||!cur.as_of||CE.as_of>=cur.as_of)){
+   S.monthly=Object.assign({},S.monthly,{exports_by_item:CE}); }}
 const P=S.products, PR=S.prices, EQ=S.equities, F=S.facts, OV=S.overview,
       M=S.monthly, C=S.consensus, T=S.targets, Q=S.quarterly, AI=S.ai_usage,
       MC=S.macro, FU=S.funding, LT=S.lta, OPS=S.ops;

@@ -25,7 +25,15 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
 3. `snapshots.js`를 열어(연필 아이콘) 목록 끝에 `"YYYY-MM-DD",` 한 줄을 추가하고 커밋.
 4. 1~2분 뒤 공개 링크에서 Ctrl/Cmd+Shift+R.
 
-## 월간 품목별 수출 (관세청)
+## 자동 갱신
+
+- **주가·가격·뉴스**: 평일 아침 Claude 예약 작업이 최신 수치를 찾아 새 스냅샷을 `data/`에 올리고 `snapshots.js`에 추가합니다.
+- **관세청 품목별 수출**: `.github/workflows/customs.yml`이 매달 15~25일 매일 `scripts/customs.py`를 실행해
+  `data/customs.js`를 갱신합니다. 스냅샷보다 최신이면 월간 탭에 자동으로 쓰입니다.
+  처음 한 번 저장소 **Settings → Secrets and variables → Actions → New repository secret**에
+  이름 `DATAGO_KEY`, 값 data.go.kr '일반 인증키(Decoding)'를 넣어야 합니다. Actions 탭에서 **Run workflow**로 바로 돌려볼 수 있습니다.
+
+## 월간 품목별 수출 (관세청) — 수동
 
 `notebooks/memory_customs_api_v2.ipynb`를 Colab에서 열어 매달 15일 이후 **모두 실행**.
 인증키는 Colab Secrets에 `DATAGO_KEY`로 저장합니다 (노트북·저장소에 키를 적지 마세요, 이 저장소는 공개입니다).

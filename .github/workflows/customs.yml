@@ -1,0 +1,36 @@
+name: 관세청 품목별 수출 자동 수집
+
+on:
+  schedule:
+    - cron: "17 0 15-25 * *"   # 매달 15~25일 09:17 KST — 전월 확정치가 나오면 반영
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: customs
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 수집
+        env:
+          DATAGO_KEY: ${{ secrets.DATAGO_KEY }}
+        run: python scripts/customs.py
+      - name: 변경분 커밋
+        run: |
+          if git diff --quiet -- data/customs.js && [ -z "$(git ls-files --others -- data/customs.js)" ]; then
+            echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/customs.js
+          git commit -m "관세청 품목별 수출 자동 갱신"
+          git pull --rebase -q origin main
+          git push
