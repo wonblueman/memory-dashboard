@@ -966,10 +966,16 @@ const $=id=>document.getElementById(id);
 const D$=v=>"$"+v, JO=v=>v+"조", MAN=v=>v+"만", PCT=v=>v+"%", BB=v=>"$"+v+"B";
 
 CH.weekly=()=>{
-  const ds=(id,c)=>({label:P[id].label,data:PR[id].series.map(p=>({x:md(p.d),y:p.v})),
-    borderColor:c,backgroundColor:"transparent",tension:.3,borderWidth:2,pointRadius:4,spanGaps:true});
+  /* x축은 네 품목 날짜의 합집합을 날짜순으로 — 품목마다 {x:"m/d"}를 주면 Chart.js가 처음 본 순서대로
+     라벨을 붙여, 한 품목에만 있는 옛 날짜(9/2 등)가 맨 뒤로 밀리고 선이 되돌아갔다 */
+  const SP=["ddr5_16gb","ddr4_16gb","ddr4_8gb","ddr3_4gb"].filter(id=>PR[id]);
+  const spDates=[...new Set(SP.flatMap(id=>PR[id].series.map(p=>p.d)))].sort();
+  const ds=(id,c)=>{const m=new Map(PR[id].series.map(p=>[p.d,p.v]));
+    return {label:P[id].label,data:spDates.map(d=>m.has(d)?m.get(d):null),
+      borderColor:c,backgroundColor:"transparent",tension:.3,borderWidth:2,pointRadius:3,spanGaps:true};};
+  const SPC={ddr5_16gb:"#534AB7",ddr4_16gb:"#1D9E75",ddr4_8gb:"#C73E2C",ddr3_4gb:"#C77B1F"};
   new Chart($("spotChart"),{type:"line",options:base_opt(D$),
-    data:{datasets:[ds("ddr5_16gb","#534AB7"),ds("ddr4_16gb","#1D9E75"),ds("ddr4_8gb","#C73E2C"),ds("ddr3_4gb","#C77B1F")]}});
+    data:{labels:spDates.map(md),datasets:SP.map(id=>ds(id,SPC[id]))}});
   new Chart($("nandChart"),{type:"line",options:base_opt(D$),
     data:{datasets:[ds("nand_tlc_512gb","#C77B1F")]}});
 
