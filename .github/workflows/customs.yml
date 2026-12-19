@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
       - name: 수집
         env:
-          DATAGO_KEY: ${{ secrets.DATAGO_KEY }}
+          DATAGO_KEY: ${{ secrets.DATAGO_KEY || secrets.CUSTOMS }}
         run: python scripts/customs.py
       - name: 변경분 커밋
         run: |

@@ -31,7 +31,7 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
 - **관세청 품목별 수출**: `.github/workflows/customs.yml`이 매달 15~25일 매일 `scripts/customs.py`를 실행해
   `data/customs.js`를 갱신합니다. 스냅샷보다 최신이면 월간 탭에 자동으로 쓰입니다.
   처음 한 번 저장소 **Settings → Secrets and variables → Actions → New repository secret**에
-  이름 `DATAGO_KEY`, 값 data.go.kr '일반 인증키(Decoding)'를 넣어야 합니다. Actions 탭에서 **Run workflow**로 바로 돌려볼 수 있습니다.
+  이름 `CUSTOMS`(또는 `DATAGO_KEY`), 값 data.go.kr '일반 인증키(Decoding)'를 넣어야 합니다. Actions 탭에서 **Run workflow**로 바로 돌려볼 수 있습니다.
 
 ## 월간 품목별 수출 (관세청) — 수동
 
