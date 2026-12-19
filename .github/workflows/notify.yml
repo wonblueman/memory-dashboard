@@ -48,7 +48,7 @@ jobs:
           { echo "body<<__EOF__"; echo "$body"; echo "__EOF__"; } >> "$GITHUB_OUTPUT"
       - name: 텔레그램 전송
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_TOKEN || secrets.BOT_TOKEN || secrets.TELEGRAM }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || vars.TELEGRAM_CHAT_ID || '383187939' }}
           MESSAGE: ${{ steps.msg.outputs.body }}
         run: python3 scripts/notify.py
