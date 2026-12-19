@@ -34,6 +34,13 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
   처음 한 번 저장소 **Settings → Secrets and variables → Actions → New repository secret**에
   이름 `CUSTOMS`(또는 `DATAGO_KEY`), 값 data.go.kr '일반 인증키(Decoding)'를 넣어야 합니다. Actions 탭에서 **Run workflow**로 바로 돌려볼 수 있습니다.
 
+## 수정·갱신 후 전수 검사 (필수)
+
+무엇이든 바꾼 뒤에는 푸시 전에 `node tools/audit.js`를 실행합니다. 모든 탭을 열어
+차트 16개·표 31개가 실제로 그려졌는지(빈 차트, 날짜 역행, 빈 표, undefined/NaN, 섹션 렌더 실패,
+없는 스냅샷, 페이지 오류)를 확인하고, 하나라도 실패하면 종료 코드 1을 냅니다. 통과해야만 푸시합니다.
+(Chart.js는 CDN 대신 `npm pack chart.js@4.4.1`로 받은 `chart.umd.js` 경로를 인자로 줄 수 있습니다.)
+
 ## 월간 품목별 수출 (관세청) — 수동
 
 `notebooks/memory_customs_api_v2.ipynb`를 Colab에서 열어 매달 15일 이후 **모두 실행**.
