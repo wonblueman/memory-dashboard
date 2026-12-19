@@ -46,3 +46,12 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
 `notebooks/memory_customs_api_v2.ipynb`를 Colab에서 열어 매달 15일 이후 **모두 실행**.
 인증키는 Colab Secrets에 `DATAGO_KEY`로 저장합니다 (노트북·저장소에 키를 적지 마세요, 이 저장소는 공개입니다).
 출력된 `exports_by_item` 블록을 Claude에게 주면 스냅샷에 반영합니다.
+
+## 경기순환 대시보드 (🌐 경기순환 탭)
+
+대시보드의 **🌐 경기순환** 탭에서 봅니다(단독 화면: https://wonblueman.github.io/memory-dashboard/cycle/).
+
+`cycle/`은 Colab 노트북 `경기순환_대시보드(fable).ipynb`의 코드(FRED·한국은행 ECOS·yfinance 수집 → 국면 판정 → HTML)를 옮긴 것입니다.
+`.github/workflows/cycle.yml`이 **매주 월요일 08:00 KST**에 `cycle/run.py`를 실행해 `cycle/index.html`을 새로 만듭니다
+(GitHub 예약 실행은 몇 분~수십 분 늦게 시작될 수 있습니다). 수집이 실패해 데모값 비율이 30%를 넘으면 기존 페이지를 덮어쓰지 않습니다.
+처음 한 번 저장소 Secrets에 `FRED_API_KEY`, `ECOS_API_KEY`를 넣어야 합니다. Actions 탭에서 **Run workflow**로 바로 돌려볼 수 있습니다.

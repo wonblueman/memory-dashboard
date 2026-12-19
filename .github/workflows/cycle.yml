@@ -1,0 +1,39 @@
+name: 경기순환 대시보드 주간 갱신
+
+on:
+  schedule:
+    - cron: "0 23 * * 0"   # 매주 월요일 08:00 KST (일요일 23:00 UTC)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cycle
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 패키지 설치
+        run: pip install -q yfinance
+      - name: 수집 + 대시보드 생성
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+        run: python cycle/run.py
+      - name: 변경분 커밋
+        run: |
+          if git diff --quiet -- cycle/index.html && [ -z "$(git ls-files --others -- cycle/index.html)" ]; then
+            echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cycle/index.html
+          git commit -m "경기순환 대시보드 주간 갱신"
+          git pull --rebase -q origin main
+          git push
