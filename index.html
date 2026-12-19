@@ -214,6 +214,11 @@
     <p class="timestamp" id="nEq"></p>
     <h3>관전 포인트</h3>
     <div class="alert-up" id="watch"></div>
+    <h3>📑 최근 증권사 리포트</h3>
+    <p class="sub" id="rschSrc"></p>
+    <table><thead><tr><th>날짜</th><th>증권사</th><th>대상</th><th>의견·목표가</th><th>핵심</th></tr></thead>
+      <tbody id="tResearch"></tbody></table>
+    <p class="timestamp" id="nResearch"></p>
   </div>
 
   <div id="monthly" class="section">
@@ -643,6 +648,13 @@ H("nEq",S.notes.equities);
 /* 마이크론 텍스트 카드 제거 — 한눈에 탭 KPI로 대체(주간 탭 클러터 정리) */
 H("watch",S.watchlist.map((w,i)=>`<b>${i+1}.</b> ${w}`).join("<br>"));
 
+});
+
+sec("증권사 리포트",()=>{
+const RS=S.research; if(!RS) return;
+H("rschSrc",RS.src);
+H("tResearch",RS.rows.map(r=>`<tr><td style="white-space:nowrap">${r.d}</td><td style="white-space:nowrap">${r.b}</td><td>${r.tgt}</td><td style="white-space:nowrap">${r.op}</td><td class="small-note" style="text-align:left">${r.k}</td></tr>`).join(""));
+H("nResearch",RS.note);
 });
 
 sec("월간",()=>{

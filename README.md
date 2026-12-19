@@ -37,7 +37,7 @@ notebooks/        관세청 품목별 수출 수집 노트북 (Colab)
   이름 `CUSTOMS`(또는 `DATAGO_KEY`), 값 data.go.kr '일반 인증키(Decoding)'를 넣어야 합니다. Actions 탭에서 **Run workflow**로 바로 돌려볼 수 있습니다.
 
 ## 증권사 리포트 참고 (네이버 증권 리서치)
-`python3 scripts/naver_research.py --days 10` → 최근 반도체 산업분석(반도체·전기전자·IT)과 삼성전자·SK하이닉스 등 종목 리포트(목표주가·투자의견·요약)를 출력. 정기 갱신 때 컨센서스·목표가·전망 근거로 쓰고, 인용한 리포트는 스냅샷 news/notes에 "증권사·날짜"로 출처 표시. (stock.naver.com 공개 API, 로그인 불필요)
+`python3 scripts/naver_research.py --days 10` → 최근 반도체 산업분석(반도체·전기전자·IT)과 삼성전자·SK하이닉스 등 종목 리포트(목표주가·투자의견·요약)를 출력. 정기 갱신 때 컨센서스·목표가·전망 근거로 쓰고, 인용한 리포트는 스냅샷 news/notes에 "증권사·날짜"로 출처 표시. 또한 스냅샷의 `research`(주간 탭 '📑 최근 증권사 리포트' 표: {src, rows:[{d,b,tgt,op,k}], note})를 최근 2주 리포트로 새로 채운다(배열은 통째로 교체되므로 rows 전체를 다시 씀). 목표가는 targets.samsung/sk.series에 월 단위 행 추가. (stock.naver.com 공개 API, 로그인 불필요)
 
 ## 텔레그램 알림
 `.github/workflows/notify.yml` + `scripts/notify.py`. 관세청·경기순환 Actions가 끝나면 자동 전송하고, Claude 예약 갱신은 끝날 때
