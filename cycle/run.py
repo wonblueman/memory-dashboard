@@ -2,7 +2,7 @@
 """경기순환 대시보드 — 수집부터 HTML 생성까지 한 번에 (Colab 노트북 실행 셀과 같은 동작).
 
 GitHub Actions(.github/workflows/cycle.yml)가 매주 월요일 08:00 KST에 실행한다.
-환경변수: FRED_API_KEY, ECOS_API_KEY (저장소 Secrets). 결과: cycle/index.html
+환경변수: FRED_API_KEY, ECOS_API_KEY 또는 둘을 함께 담은 CYCLE (저장소 Secrets). 결과: cycle/index.html
 """
 from __future__ import annotations
 
@@ -20,6 +20,16 @@ DEFAULT_TAB = "user"       # 처음 보일 탭
 DISPLAY_SINCE = "2023-01"  # 화면 표시 시작(리본·히트맵)
 SINCE = "2000-01"          # 수집 시작 (장기 백필)
 MAX_MOCK_RATIO = 0.3       # 데모값으로 빠진 지표가 이 비율을 넘으면 실패 처리(덮어쓰지 않음)
+
+# 저장소 Secret 하나(CYCLE)에 두 키를 함께 넣은 경우: 모양으로 구분한다.
+#   FRED 키 = 소문자/숫자 32자,  ECOS 키 = 대문자/숫자 20자 안팎
+import re
+for tok in re.findall(r"[A-Za-z0-9]{16,}", os.environ.get("CYCLE", "")):
+    if re.fullmatch(r"[0-9a-f]{32}", tok) and not pipeline.FRED_KEY:
+        pipeline.FRED_KEY = tok
+    elif re.fullmatch(r"[0-9A-Z]{16,24}", tok) and not pipeline.ECOS_KEY:
+        pipeline.ECOS_KEY = tok
+print(f"키 확인: FRED {'있음' if pipeline.FRED_KEY else '없음'}, ECOS {'있음' if pipeline.ECOS_KEY else '없음'}")
 
 if not pipeline.FRED_KEY or not pipeline.ECOS_KEY:
     sys.exit("FRED_API_KEY / ECOS_API_KEY 환경변수가 없습니다. 저장소 Secrets를 확인하세요.")

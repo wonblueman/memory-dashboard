@@ -26,6 +26,7 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+          CYCLE: ${{ secrets.CYCLE }}
         run: python cycle/run.py
       - name: 변경분 커밋
         run: |
