@@ -20,16 +20,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 접속 진단
+      - name: 접속 확인 (안 되면 최대 3번, 3분 간격 재시도)
+        id: reach
         run: |
-          for u in https://apis.data.go.kr http://apis.data.go.kr; do
-            curl -s -o /dev/null -m 20 -w "$u → %{http_code} (%{time_total}s)\n" "$u/1220000/Itemtrade/getItemtradeList" || echo "$u → 접속 실패"
+          # data.go.kr는 해외(GitHub 서버)에서 가끔 접속이 막힌다. 15~25일 매일 돌기 때문에
+          # 하루 접속이 안 되면 조용히 넘기고 다음 날 다시 시도한다. 마지막 날(25일)만 실패로 알린다.
+          for i in 1 2 3; do
+            for u in https://apis.data.go.kr http://apis.data.go.kr; do
+              c=$(curl -s -o /dev/null -m 20 -w "%{http_code}" "$u/1220000/Itemtrade/getItemtradeList" || true)
+              echo "시도 $i: $u → ${c:-000}"
+              if [ -n "$c" ] && [ "$c" != "000" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            done
+            [ $i -lt 3 ] && sleep 180
           done
+          echo "ok=0" >> "$GITHUB_OUTPUT"
+          if [ "$(TZ=Asia/Seoul date +%d)" -ge 25 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::error::data.go.kr 접속 실패"; exit 1; fi
+          echo "::warning::data.go.kr 접속 안 됨 — 오늘은 건너뛰고 내일 다시 시도합니다"
       - name: 수집
+        if: steps.reach.outputs.ok == '1'
         env:
           DATAGO_KEY: ${{ secrets.DATAGO_KEY || secrets.CUSTOMS }}
         run: python scripts/customs.py
       - name: 변경분 커밋
+        if: steps.reach.outputs.ok == '1'
         run: |
           if git diff --quiet -- data/customs.js && [ -z "$(git ls-files --others -- data/customs.js)" ]; then
             echo "변경 없음"; exit 0; fi
