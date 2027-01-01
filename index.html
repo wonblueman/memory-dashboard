@@ -592,7 +592,7 @@ H("kpiGrid",OV.kpi.map(k=>{let c;
     <div class="qc-val ${c.color||""}">${c.val}</div>
     <div class="qc-change ${c.dir||""}">${c.sub}</div>
     <div class="qc-src">${c.src}</div></div>`}).join(""));
-H("signals",OV.signals.map((s,i)=>`<b>${"①②③"[i]} ${s.title} ${s.stars}</b><br>${s.body}`).join("<br><br>"));
+H("signals",OV.signals.map((s,i)=>`<b>${"①②③④⑤⑥⑦⑧⑨⑩"[i]} ${s.title} ${s.stars}</b><br>${s.body}`).join("<br><br>"));
 H("tSched",S.schedule.filter(s=>dday(s.d)>=0).slice(0,5).map(s=>{
   const dd=dday(s.d);
   return`<tr class="${s.key?"hl-row":""}"><td>${s.label}</td><td>${s.d.slice(5).replace("-","/")}</td>
@@ -842,9 +842,9 @@ H("ltaNote",LT.note);
 H("newsList",S.news.map(n=>`<div class="news-card ${n.tone}">
   <b>📰 ${n.d} | ${n.t}</b><br>${n.b}<div class="news-src">출처: ${n.s}</div></div>`).join(""));
 H("macroSignals",
-  `<b>🟢 강세</b><br>${S.macro_signals.bull.map((x,i)=>`${"①②③④⑤⑥"[i]} ${x}`).join(" ")}<br><br>
-   <b>🔴 약세</b><br>${S.macro_signals.bear.map((x,i)=>`${"①②③④⑤⑥"[i]} ${x}`).join(" ")}<br><br>
-   <b>⚪ 중립</b><br>${S.macro_signals.neutral.map((x,i)=>`${"①②③"[i]} ${x}`).join(" ")}`);
+  `<b>🟢 강세</b><br>${S.macro_signals.bull.map((x,i)=>`${"①②③④⑤⑥⑦⑧⑨⑩"[i]} ${x}`).join(" ")}<br><br>
+   <b>🔴 약세</b><br>${S.macro_signals.bear.map((x,i)=>`${"①②③④⑤⑥⑦⑧⑨⑩"[i]} ${x}`).join(" ")}<br><br>
+   <b>⚪ 중립</b><br>${S.macro_signals.neutral.map((x,i)=>`${"①②③④⑤⑥⑦⑧⑨⑩"[i]} ${x}`).join(" ")}`);
 
 });
 
